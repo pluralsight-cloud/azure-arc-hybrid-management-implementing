@@ -13,7 +13,13 @@ Connect-AzAccount -Identity
  
 # Onboard to Azure Arc
 $ResourceGroup = Get-AzResourceGroup
+# see exit below
+try {
 Connect-AzConnectedMachine -ResourceGroupName $ResourceGroup.ResourceGroupName -Name "Arc-$($env:COMPUTERNAME)" -Location $ResourceGroup.Location
+Write-Output "Connect-AzConnectedMachine succeeded."
+} catch {
+Write-Warning "Connect-AzConnectedMachine caught error: $($_.Exception.Message)"
+}
 
 # not a greaty idea, but running manually causes a foreach-object err that seems benign, so testing out
 exit 0; 
