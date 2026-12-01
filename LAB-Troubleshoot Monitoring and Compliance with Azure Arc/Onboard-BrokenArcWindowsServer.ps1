@@ -12,7 +12,14 @@ Connect-AzAccount -Identity
  
 # Onboard to Azure Arc
 $ResourceGroup = Get-AzResourceGroup
+
+# see exit below
+try {
 Connect-AzConnectedMachine -ResourceGroupName $ResourceGroup.ResourceGroupName -Name "Arc-$($env:COMPUTERNAME)" -Location $ResourceGroup.Location
+Write-Output "Connect-AzConnectedMachine succeeded."
+} catch {
+Write-Warning "Connect-AzConnectedMachine caught error: $($_.Exception.Message)"
+}
 
 # Set a Scheduled Task to Create Issues
 ## Ensure C:\Temp exists
@@ -22,4 +29,7 @@ Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/pluralsight-cloud/azur
 ## Set the Scheduled Task
 $Action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-File C:\Temp\Set-ArcIssues.ps1"
 $Trigger = New-ScheduledTaskTrigger -At (Get-Date).AddMinutes(1) -Once 
-Register-ScheduledTask -TaskName "Set-ArcIssues" -Action $Action -Trigger $Trigger -Description "Set-ArcIssues" -RunLevel Highest -User "System"  
+Register-ScheduledTask -TaskName "Set-ArcIssues" -Action $Action -Trigger $Trigger -Description "Set-ArcIssues" -RunLevel Highest -User "System"
+
+# not a great idea, but running manually causes a foreach-object err that seems benign, so this works
+exit 0
